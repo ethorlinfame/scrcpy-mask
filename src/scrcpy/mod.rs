@@ -10,6 +10,7 @@ pub mod device_action;
 pub mod media;
 pub mod touch_router;
 pub mod uhid_touch;
+pub mod uhid_keyboard;
 
 #[derive(Clone, Serialize, Debug)]
 pub struct ScrcpyDevice {
