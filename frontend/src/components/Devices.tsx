@@ -634,6 +634,7 @@ export default function Devices() {
     (state) => state.other.controlledDevices,
   );
   const adbDevices = useAppSelector((state) => state.other.adbDevices);
+  const telemetry = useAppSelector((state) => state.other.telemetry);
   const otherDevices = useMemo(() => {
     const controlledIdSet = new Set(controlledDevices.map((d) => d.device_id));
     return adbDevices.filter((d) => !controlledIdSet.has(d.id));
@@ -764,6 +765,50 @@ export default function Devices() {
             >
               {t("devices.adbTools.server.restart")}
             </Button>
+          </ItemBox>
+        </ItemBoxContainer>
+      </section>
+      <section>
+        <h2 className="title-with-line">Hub</h2>
+        <ItemBoxContainer className="mb-6">
+          <ItemBox label="Température">
+            <span
+              className="text-5 font-bold"
+              style={{
+                color:
+                  telemetry && telemetry.temperature != null && telemetry.temperature >= 42
+                    ? "#ff4d4f"
+                    : undefined,
+              }}
+            >
+              {telemetry && telemetry.temperature != null
+                ? `${telemetry.temperature.toFixed(1)} °C`
+                : "—"}
+            </span>
+          </ItemBox>
+          <ItemBox label="FPS (flux)">
+            <span className="text-5 font-bold">
+              {telemetry ? telemetry.fps : "—"}
+            </span>
+          </ItemBox>
+          <ItemBox label="Batterie">
+            <span className="text-5 font-bold">
+              {telemetry && telemetry.battery != null ? `${telemetry.battery} %` : "—"}
+            </span>
+          </ItemBox>
+          <ItemBox label="Résolution">
+            <span className="text-5 font-bold">
+              {telemetry
+                ? telemetry.max_size === 0
+                  ? "Native"
+                  : `${telemetry.max_size}p`
+                : "—"}
+            </span>
+          </ItemBox>
+          <ItemBox label="Débit">
+            <span className="text-5 font-bold">
+              {telemetry ? `${(telemetry.bit_rate / 1000000).toFixed(1)} Mbps` : "—"}
+            </span>
           </ItemBox>
         </ItemBoxContainer>
       </section>
