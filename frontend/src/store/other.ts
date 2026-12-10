@@ -16,6 +16,11 @@ export interface Telemetry {
   max_size: number;
 }
 
+export interface DiagLog {
+  active: boolean;
+  path: string | null;
+}
+
 export interface OtherState {
   isLoading: boolean;
   maskArea: {
@@ -38,6 +43,7 @@ export interface OtherState {
   };
   showUpdateDialog: boolean;
   telemetry: Telemetry | null;
+  diagLog: DiagLog;
 }
 
 const initialState: OtherState = {
@@ -62,6 +68,7 @@ const initialState: OtherState = {
   },
   showUpdateDialog: false,
   telemetry: null,
+  diagLog: { active: false, path: null },
 };
 
 const otherSlice = createSlice({
@@ -70,6 +77,9 @@ const otherSlice = createSlice({
   reducers: {
     setTelemetry: (state, action: PayloadAction<OtherState["telemetry"]>) => {
       state.telemetry = action.payload;
+    },
+    setDiagLog: (state, action: PayloadAction<OtherState["diagLog"]>) => {
+      state.diagLog = action.payload;
     },
     setIsLoading: (state, action: PayloadAction<OtherState["isLoading"]>) => {
       state.isLoading = action.payload;
@@ -128,6 +138,7 @@ export const {
   setUpdateInfo,
   setShowUpdateDialog,
   setTelemetry,
+  setDiagLog,
 } = otherSlice.actions;
 
 export default otherSlice.reducer;
