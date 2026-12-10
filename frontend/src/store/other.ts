@@ -7,6 +7,15 @@ export interface DeviceRotation {
   height: number;
 }
 
+export interface Telemetry {
+  temperature: number | null;
+  battery: number | null;
+  fps: number;
+  bit_rate: number;
+  max_fps: number;
+  max_size: number;
+}
+
 export interface OtherState {
   isLoading: boolean;
   maskArea: {
@@ -28,6 +37,7 @@ export interface OtherState {
     time: string;
   };
   showUpdateDialog: boolean;
+  telemetry: Telemetry | null;
 }
 
 const initialState: OtherState = {
@@ -51,12 +61,16 @@ const initialState: OtherState = {
     time: "",
   },
   showUpdateDialog: false,
+  telemetry: null,
 };
 
 const otherSlice = createSlice({
   name: "other",
   initialState,
   reducers: {
+    setTelemetry: (state, action: PayloadAction<OtherState["telemetry"]>) => {
+      state.telemetry = action.payload;
+    },
     setIsLoading: (state, action: PayloadAction<OtherState["isLoading"]>) => {
       state.isLoading = action.payload;
     },
@@ -113,6 +127,7 @@ export const {
   setDeviceRotation,
   setUpdateInfo,
   setShowUpdateDialog,
+  setTelemetry,
 } = otherSlice.actions;
 
 export default otherSlice.reducer;
