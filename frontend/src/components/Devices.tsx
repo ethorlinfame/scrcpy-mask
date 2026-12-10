@@ -635,6 +635,7 @@ export default function Devices() {
   );
   const adbDevices = useAppSelector((state) => state.other.adbDevices);
   const telemetry = useAppSelector((state) => state.other.telemetry);
+  const diagLog = useAppSelector((state) => state.other.diagLog);
   const otherDevices = useMemo(() => {
     const controlledIdSet = new Set(controlledDevices.map((d) => d.device_id));
     return adbDevices.filter((d) => !controlledIdSet.has(d.id));
@@ -810,7 +811,20 @@ export default function Devices() {
               {telemetry ? `${(telemetry.bit_rate / 1000000).toFixed(1)} Mbps` : "—"}
             </span>
           </ItemBox>
+          <ItemBox label="Journal diag (F9)">
+            <span
+              className="text-5 font-bold"
+              style={{ color: diagLog.active ? "#ff4d4f" : undefined }}
+            >
+              {diagLog.active ? "● REC" : "Arrêté"}
+            </span>
+          </ItemBox>
         </ItemBoxContainer>
+        {!diagLog.active && diagLog.path && (
+          <p className="text-3 opacity-70 break-all mb-6">
+            Dernier journal : {diagLog.path}
+          </p>
+        )}
       </section>
       <section>
         <Flex justify="space-between" align="start">
