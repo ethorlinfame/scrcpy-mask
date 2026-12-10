@@ -30,6 +30,19 @@ pub enum TouchBackend {
     Uhid,
 }
 
+// EIS: keyboard input backend.
+// Sdk  = physical keycode, decoded by the phone's layout (legacy; AZERTY breaks).
+// Text = send the typed character so AZERTY types correctly (no phone setup).
+// Uhid = virtual HID keyboard (robust, accents; needs French layout on the phone).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum KeyboardBackend {
+    Sdk,
+    #[default]
+    Text,
+    Uhid,
+}
+
 #[cfg(test)]
 mod uhid_config_tests {
     use super::*;
@@ -102,6 +115,7 @@ pub struct LocalConfig {
     // clipboard sync
     pub clipboard_sync: bool,
     pub touch_backend: TouchBackend,
+    pub keyboard_backend: KeyboardBackend,
     // video config
     pub video_codec: VideoCodec,
     pub video_bit_rate: u32,
@@ -143,6 +157,7 @@ impl Default for LocalConfig {
             language: DEFAULT_LANGUAGE.to_string(),
             clipboard_sync: true,
             touch_backend: TouchBackend::Sdk,
+            keyboard_backend: KeyboardBackend::Text,
             video_codec: VideoCodec::H264,
             video_bit_rate: 8_000000, // 8M
             video_max_size: 0,        // default no limit
@@ -247,6 +262,7 @@ impl LocalConfig {
         (language, String),
         (clipboard_sync, bool),
         (touch_backend, TouchBackend),
+        (keyboard_backend, KeyboardBackend),
         (video_codec, VideoCodec),
         (video_bit_rate, u32),
         (video_max_size, u32),
