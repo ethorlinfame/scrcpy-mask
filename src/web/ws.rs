@@ -40,6 +40,14 @@ pub enum WebSocketNotification {
     ConfigChanged {
         keys: Vec<String>,
     },
+    Telemetry {
+        temperature: Option<f32>,
+        battery: Option<u8>,
+        fps: u32,
+        bit_rate: u32,
+        max_fps: u32,
+        max_size: u32,
+    },
 }
 
 impl From<WebSocketNotification> for Message {
