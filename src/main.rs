@@ -49,9 +49,18 @@ fn log_custom_layer(_app: &mut App) -> Option<BoxedLayer> {
 fn main() {
     rust_i18n::set_locale(DEFAULT_LANGUAGE);
 
+    // EIS: first launch only — bring the user's mappings over from the
+    // original scrcpy-mask (read only; its config.json is never touched).
+    let imported = scrcpy_mask::utils::import_legacy_mappings();
+    if imported > 0 {
+        println!("[EIS] Imported {} mapping file(s) from scrcpy-mask", imported);
+    }
+
     if let Err(e) = LocalConfig::load() {
         println!("LocalConfig load failed. {}", e);
     }
+    // EIS: never stay stuck in the lowered F10 quality after a restart.
+    LocalConfig::restore_cool_mode_on_startup();
     LocalConfig::prefer_bundled_adb();
 
     let mut local_config = LocalConfig::get();

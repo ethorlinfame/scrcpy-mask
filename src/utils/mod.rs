@@ -23,7 +23,49 @@ use crate::{
     web::ws::WebSocketNotification,
 };
 
-pub const IDENTIFIER: &str = "com.akichase.scrcpy-mask";
+// EIS: own data folder, so EIS Mask never reads or writes the settings and
+// mappings of an original scrcpy-mask installed on the same PC.
+pub const IDENTIFIER: &str = "com.eis.mask";
+/// Data folder of the original scrcpy-mask (read only, never written).
+pub const LEGACY_IDENTIFIER: &str = "com.akichase.scrcpy-mask";
+
+/// EIS: on the very first launch (no EIS data folder yet), copy the user's
+/// mapping files from the original scrcpy-mask so they don't have to redo
+/// them. Only the `mapping` folder is copied, never `config.json`, and the
+/// original folder is only read. Returns the number of files copied.
+pub fn import_legacy_mappings() -> usize {
+    let Some(data_dir) = dirs::data_dir() else {
+        return 0;
+    };
+    let new_root = data_dir.join(IDENTIFIER);
+    if new_root.exists() {
+        return 0;
+    }
+    let legacy_mapping = data_dir.join(LEGACY_IDENTIFIER).join("mapping");
+    let Ok(entries) = std::fs::read_dir(&legacy_mapping) else {
+        return 0;
+    };
+    let new_mapping = new_root.join("mapping");
+    if std::fs::create_dir_all(&new_mapping).is_err() {
+        return 0;
+    }
+    let mut copied = 0;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let is_json = path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("json"));
+        if !path.is_file() || !is_json {
+            continue;
+        }
+        if let Some(name) = path.file_name()
+            && std::fs::copy(&path, new_mapping.join(name)).is_ok()
+        {
+            copied += 1;
+        }
+    }
+    copied
+}
 const VIDEO_BUFFER_POOL_LIMIT: usize = 12;
 
 pub fn relate_to_data_path<P>(segments: P) -> PathBuf

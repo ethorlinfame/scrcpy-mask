@@ -136,6 +136,12 @@ pub struct LocalConfig {
     pub stay_awake: bool,
     pub screen_off_timeout: i32,
     pub power_off_on_close: bool,
+    /// EIS: normal video quality (bit_rate, max_size, max_fps) saved while the
+    /// F10 cool mode is active. Stored on disk so that closing the app in cool
+    /// mode can never leave the lowered quality behind: it is restored at the
+    /// next launch.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cool_saved: Option<(u32, u32, u32)>,
 }
 
 impl Default for LocalConfig {
@@ -143,9 +149,9 @@ impl Default for LocalConfig {
         Self {
             adb_path: default_adb_path(),
             adb_connect_address: String::new(),
-            web_port: 27799,
+            web_port: 27899, // EIS: distinct from scrcpy-mask (27799)
             web_bind_addr: default_web_bind_addr(),
-            controller_port: 27798,
+            controller_port: 27898, // EIS: distinct from scrcpy-mask (27798)
             always_on_top: true,
             titlebar_visible: true,
             vertical_mask_height: 720,
@@ -175,6 +181,7 @@ impl Default for LocalConfig {
             stay_awake: false,
             screen_off_timeout: -1, // default keep device setting
             power_off_on_close: false,
+            cool_saved: None,
         }
     }
 }
@@ -235,6 +242,23 @@ impl LocalConfig {
             .map_err(|e| format!("{}: {}", t!("localConfig.serializeConfigError"), e))?;
         *CONFIG.write().unwrap() = config;
         Ok(())
+    }
+
+    /// EIS: remember the normal video quality before F10 lowers it.
+    pub fn set_cool_saved(value: Option<(u32, u32, u32)>) {
+        CONFIG.write().unwrap().cool_saved = value;
+        Self::save().unwrap();
+    }
+
+    /// EIS: if the app was closed while F10 cool mode was active, put the
+    /// normal video quality back. Called once at startup.
+    pub fn restore_cool_mode_on_startup() {
+        let mut config = CONFIG.write().unwrap();
+        if let Some((bit_rate, max_size, max_fps)) = config.cool_saved.take() {
+            config.video_bit_rate = bit_rate;
+            config.video_max_size = max_size;
+            config.video_max_fps = max_fps;
+        }
     }
 
     pub fn get() -> LocalConfig {

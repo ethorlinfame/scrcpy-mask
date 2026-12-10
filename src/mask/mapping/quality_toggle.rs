@@ -45,7 +45,11 @@ pub fn handle_quality_toggle(
     if !cool.active {
         // Enter cool mode: remember current, then lower (bounded).
         let cfg = LocalConfig::get();
-        cool.saved = Some((cfg.video_bit_rate, cfg.video_max_size, cfg.video_max_fps));
+        let normal = (cfg.video_bit_rate, cfg.video_max_size, cfg.video_max_fps);
+        cool.saved = Some(normal);
+        // Persist the normal quality first: if the app is closed while cool
+        // mode is on, it is restored at the next launch (see main.rs).
+        LocalConfig::set_cool_saved(Some(normal));
 
         LocalConfig::set_video_bit_rate(cfg.video_bit_rate.min(COOL_BIT_RATE));
         LocalConfig::set_video_max_fps(if cfg.video_max_fps == 0 {
@@ -62,11 +66,14 @@ pub fn handle_quality_toggle(
         log::info!("[EIS] F10: cool mode ON (lowered quality)");
     } else {
         // Restore the saved normal quality.
-        if let Some((bit_rate, max_size, max_fps)) = cool.saved.take() {
+        let saved = LocalConfig::get().cool_saved.or(cool.saved.take());
+        cool.saved = None;
+        if let Some((bit_rate, max_size, max_fps)) = saved {
             LocalConfig::set_video_bit_rate(bit_rate);
             LocalConfig::set_video_max_size(max_size);
             LocalConfig::set_video_max_fps(max_fps);
         }
+        LocalConfig::set_cool_saved(None);
         cool.active = false;
         log::info!("[EIS] F10: cool mode OFF (restored quality)");
     }
