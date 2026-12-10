@@ -74,6 +74,15 @@ opt-level = 1
 opt-level = 3
 
 [profile.release]
+# EIS dev: fast iteration builds (no full LTO) — ~5-10 min instead of 20-60.
+opt-level = 1
+lto = false
+codegen-units = 16
+
+# EIS: full-optimization profile for the final commercial release.
+# Build it with: cargo build --profile dist
+[profile.dist]
+inherits = "release"
 opt-level = 'z'
 lto = true
 codegen-units = 1
