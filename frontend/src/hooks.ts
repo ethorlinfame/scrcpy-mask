@@ -1,7 +1,7 @@
 import type { MessageInstance } from "antd/es/message/interface";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { useAppDispatch, useAppSelector } from "./store/store";
-import { setAdbDevices, setBackgroundImage, setControlledDevices, setDeviceRotation, setIsLoading, setTelemetry } from "./store/other";
+import { setAdbDevices, setBackgroundImage, setControlledDevices, setDeviceRotation, setIsLoading, setTelemetry, setDiagLog } from "./store/other";
 import { forceSetLocalConfig } from "./store/localConfig";
 import { useTranslation } from "react-i18next";
 import { requestGet, requestPost } from "./utils";
@@ -125,6 +125,9 @@ export function useDeviceWebSocket() {
             break;
           case "Telemetry":
             dispatch(setTelemetry(msg));
+            break;
+          case "DiagLog":
+            dispatch(setDiagLog({ active: msg.active, path: msg.path ?? null }));
             break;
           case "ConfigChanged":
             refreshConfig();
