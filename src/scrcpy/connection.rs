@@ -1,8 +1,19 @@
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// EIS: total decoded video frames, read by the telemetry FPS counter.
 pub static DECODED_FRAMES: AtomicU64 = AtomicU64::new(0);
+
+// EIS: control-channel (touch/key) pipeline counters, read by the F9 diagnostic
+// journal to measure mouse->injection health.
+/// Successful socket writes of control data (batched touch/key reports).
+pub static CONTROL_WRITES: AtomicU64 = AtomicU64::new(0);
+/// Total bytes of control data written to the device socket.
+pub static CONTROL_BYTES: AtomicU64 = AtomicU64::new(0);
+/// Control events dropped because the broadcast channel lagged (desync source).
+pub static CONTROL_LAGGED: AtomicU64 = AtomicU64::new(0);
+/// Worst single control-write duration (µs) since last reset (set via fetch_max).
+pub static CONTROL_WRITE_MAX_US: AtomicU64 = AtomicU64::new(0);
 
 use ffmpeg_next::{
     ChannelLayout, Error as FfmpegError, error, ffi, frame,
@@ -117,6 +128,7 @@ impl ScrcpyConnection {
                     },
                     Err(RecvError::Lagged(skipped)) => {
                         log::warn!("[Touch] Lost {} events; releasing all contacts", skipped);
+                        CONTROL_LAGGED.fetch_add(skipped, Ordering::Relaxed);
                         // Discard the stale tail: a queued DOWN after a dropped UP
                         // must not re-create a stuck finger.
                         cs_rx = cs_rx.resubscribe();
@@ -127,8 +139,16 @@ impl ScrcpyConnection {
             };
             if !data.is_empty() {
                 // A blocked connection must not hang shutdown indefinitely.
+                let write_bytes = data.len() as u64;
+                let write_start = Instant::now();
                 match timeout(Duration::from_millis(500), write_half.write_all(&data)).await {
-                    Ok(Ok(())) => {}
+                    Ok(Ok(())) => {
+                        // EIS diag: record control-write throughput/latency.
+                        CONTROL_WRITES.fetch_add(1, Ordering::Relaxed);
+                        CONTROL_BYTES.fetch_add(write_bytes, Ordering::Relaxed);
+                        CONTROL_WRITE_MAX_US
+                            .fetch_max(write_start.elapsed().as_micros() as u64, Ordering::Relaxed);
+                    }
                     result => {
                         log::error!("[Touch] Control write failed: {:?}", result);
                         // The stream may contain a partial message: don't append
