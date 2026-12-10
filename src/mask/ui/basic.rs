@@ -232,7 +232,7 @@ fn setup_ui(
                 ));
 
                 left.spawn((
-                    Text::new("scrcpy-mask"),
+                    Text::new("EIS"),
                     TextLayout::no_wrap(),
                     TextFont {
                         font_size: FontSize::Px(14.),
