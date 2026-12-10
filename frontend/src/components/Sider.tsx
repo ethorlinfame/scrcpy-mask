@@ -48,7 +48,7 @@ export default function Sider() {
             textOverflow: "ellipsis",
           }}
         >
-          <span className="color-text font-bold text-4">Scrcpy Mask</span>
+          <span className="color-text font-bold text-4">EIS</span>
         </div>
       </Flex>
       <Menu
