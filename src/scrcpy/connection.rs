@@ -1,4 +1,8 @@
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
+
+/// EIS: total decoded video frames, read by the telemetry FPS counter.
+pub static DECODED_FRAMES: AtomicU64 = AtomicU64::new(0);
 
 use ffmpeg_next::{
     ChannelLayout, Error as FfmpegError, error, ffi, frame,
@@ -549,6 +553,7 @@ fn drain_video_decoder(video_decoder: &mut VideoDecoder, v_tx: &LatestVideoFrame
         let mut decoded = frame::Video::empty();
         match video_decoder.decoder.receive_frame(&mut decoded) {
             Ok(()) => {
+                DECODED_FRAMES.fetch_add(1, Ordering::Relaxed);
                 let format_changed = match video_decoder.update(&decoded) {
                     Ok(changed) => changed,
                     Err(e) => {
