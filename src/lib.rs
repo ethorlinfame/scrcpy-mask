@@ -4,6 +4,7 @@ pub mod scrcpy;
 pub mod tokio_tasks;
 pub mod utils;
 pub mod web;
+pub mod diag;
 pub mod telemetry;
 
 #[cfg(not(target_os = "macos"))]
