@@ -78,7 +78,7 @@ fn main() {
             })
             .set(WindowPlugin {
                 primary_window: Some(Window {
-                    title: "scrcpy-mask".into(),
+                    title: "EIS".into(),
                     has_shadow: false,
                     transparent: true, // for windows: https://github.com/bevyengine/bevy/issues/7544
                     decorations: false,
@@ -126,7 +126,7 @@ fn macos_menu(executor: Res<bevy::ecs::schedule::MainThreadExecutor>) {
         .0
         .spawn(async move {
             let menu = Menu::new();
-            let submenu = Submenu::new("scrcpy-mask", true);
+            let submenu = Submenu::new("EIS", true);
             menu.append(&submenu).unwrap();
             menu.init_for_nsapp();
         })
