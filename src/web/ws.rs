@@ -48,6 +48,10 @@ pub enum WebSocketNotification {
         max_fps: u32,
         max_size: u32,
     },
+    DiagLog {
+        active: bool,
+        path: Option<String>,
+    },
 }
 
 impl From<WebSocketNotification> for Message {
