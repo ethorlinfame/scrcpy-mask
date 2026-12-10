@@ -102,6 +102,8 @@ fn main() {
     .add_plugins(MaskPlugins)
     .add_systems(Startup, (start_servers, check_for_update_system));
 
+    app.add_systems(PostStartup, scrcpy_mask::telemetry::start_telemetry);
+
     #[cfg(target_os = "macos")]
     {
         app.insert_resource(bevy::ecs::schedule::MainThreadExecutor::default())
