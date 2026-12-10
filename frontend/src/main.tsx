@@ -17,7 +17,7 @@ createRoot(document.getElementById("root")!).render(
         cssVar: true,
         hashed: false,
         token: {
-          colorPrimary: "#b72a20",
+          colorPrimary: "#397EFD",
           colorInfo: "#1677ff",
           colorLink: "#1677ff",
           colorSuccess: "#52c41a",
