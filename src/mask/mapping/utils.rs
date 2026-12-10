@@ -118,6 +118,12 @@ impl ControlMsgHelper {
         }
     }
 
+    pub fn send_text(cs_tx: &broadcast::Sender<ScrcpyControlMsg>, text: String) {
+        if let Err(e) = cs_tx.send(ScrcpyControlMsg::InjectText { text }) {
+            log::warn!("[Mapping] send_text failed: {}", e);
+        }
+    }
+
     pub fn set_clipboard(
         cs_tx: &broadcast::Sender<ScrcpyControlMsg>,
         sequence: Option<u64>,

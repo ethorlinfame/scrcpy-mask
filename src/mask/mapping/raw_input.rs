@@ -8,7 +8,7 @@ use bevy::{
     },
     input::{
         ButtonInput, ButtonState,
-        keyboard::{KeyCode, KeyboardInput},
+        keyboard::{Key, KeyCode, KeyboardInput},
         mouse::MouseButton,
     },
     platform::collections::HashMap,
@@ -20,6 +20,7 @@ use rust_i18n::t;
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    config::{KeyboardBackend, LocalConfig},
     mask::mapping::{
         MappingState,
         binding::{ButtonBinding, ValidateMappingConfig},
@@ -314,6 +315,23 @@ pub fn handle_raw_input_trigger(
     }
 
     for ev in key_evnts.read() {
+        // EIS: Text mode — send the real character produced by the host layout
+        // (AZERTY), so typing/chat prints the right letters. Non-character keys
+        // (Enter, Backspace, arrows) and Ctrl/Alt combos fall through to keycode.
+        if LocalConfig::get().keyboard_backend == KeyboardBackend::Text
+            && ev.state == ButtonState::Pressed
+            && !button_input.any_pressed([
+                KeyCode::ControlLeft,
+                KeyCode::ControlRight,
+                KeyCode::AltLeft,
+                KeyCode::AltRight,
+            ])
+        {
+            if let Key::Character(s) = &ev.logical_key {
+                ControlMsgHelper::send_text(&cs_tx_res.0, s.to_string());
+                continue;
+            }
+        }
         if let Some(keycode) = get_keycode(ev.key_code) {
             let metastate = get_metastate(&button_input);
             let (repeat, down) = match ev.state {
