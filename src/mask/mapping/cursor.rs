@@ -1,7 +1,13 @@
 use std::{
     collections::HashSet,
+    sync::atomic::{AtomicU64, Ordering},
     time::{Duration, Instant},
 };
+
+/// EIS: count of FPS-camera touch messages sent (Down/Move/Up), read by the F9
+/// diagnostic journal. A value far above the number of mouse-move frames means
+/// the recenter loop is multiplying injections (a precision/latency killer).
+pub static FPS_TOUCH_SENDS: AtomicU64 = AtomicU64::new(0);
 
 use bevy::{
     input::mouse::AccumulatedMouseMotion,
@@ -622,6 +628,7 @@ fn send_fps_touch(
     mask_size: Vec2,
     pos: Vec2,
 ) {
+    FPS_TOUCH_SENDS.fetch_add(1, Ordering::Relaxed);
     ControlMsgHelper::send_touch(cs_tx, action, pointer_id, mask_size, pos);
 }
 

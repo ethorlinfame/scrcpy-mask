@@ -122,6 +122,15 @@ impl Plugin for MappingPlugins {
             // EIS: F10 overheating quality toggle (active in any state)
             .init_resource::<quality_toggle::CoolMode>()
             .add_systems(Update, quality_toggle::handle_quality_toggle)
+            // EIS: F9 input-pipeline diagnostic journal (active in any state)
+            .init_resource::<crate::diag::DiagLog>()
+            .add_systems(
+                Update,
+                (
+                    crate::diag::handle_diag_toggle,
+                    crate::diag::handle_diag_sample,
+                ),
+            )
             // handlers in raw input mode
             .add_systems(
                 Update,
