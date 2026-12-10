@@ -7,6 +7,7 @@ pub mod executor;
 pub mod fire;
 pub mod observation;
 pub mod raw_input;
+pub mod quality_toggle;
 pub mod script;
 pub mod script_helper;
 pub mod serde_float;
@@ -118,6 +119,9 @@ impl Plugin for MappingPlugins {
                     .in_set(CursorFrameSet::HandleMappings)
                     .run_if(in_state(MappingState::Normal)),
             )
+            // EIS: F10 overheating quality toggle (active in any state)
+            .init_resource::<quality_toggle::CoolMode>()
+            .add_systems(Update, quality_toggle::handle_quality_toggle)
             // handlers in raw input mode
             .add_systems(
                 Update,
